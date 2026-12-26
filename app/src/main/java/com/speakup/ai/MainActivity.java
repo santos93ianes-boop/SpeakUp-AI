@@ -15,6 +15,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 import java.util.Locale;
 
@@ -23,7 +25,8 @@ public class MainActivity extends Activity {
     private static final int MIC_REQ = 502;
     private WebView webView;
     private TextToSpeech tts;
-    private String speechLanguage = "en-US";
+    private volatile boolean ttsReady = false;
+    private volatile String speechLanguage = "en-US";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +46,8 @@ public class MainActivity extends Activity {
 
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                tts.setLanguage(Locale.US);
+                ttsReady = true;
+                tts.setLanguage(Locale.forLanguageTag(speechLanguage));
                 tts.setSpeechRate(0.92f);
             }
         });
@@ -62,14 +66,28 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setLanguage(String language) {
-            speechLanguage = language != null && language.startsWith("es") ? "es-ES" : "en-US";
-            runOnUiThread(() -> { if (tts != null) tts.setLanguage(speechLanguage.startsWith("es") ? new Locale("es", "ES") : Locale.US); });
+            speechLanguage = language != null && language.startsWith("de") ? "de-DE"
+                    : language != null && language.startsWith("es") ? "es-ES" : "en-US";
+            runOnUiThread(() -> {
+                if (ttsReady && tts != null) tts.setLanguage(Locale.forLanguageTag(speechLanguage));
+            });
         }
 
         @JavascriptInterface
         public void speak(String text) {
             runOnUiThread(() -> {
-                if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speakup");
+                if (!ttsReady || tts == null) {
+                    webView.evaluateJavascript("window.audioUnavailable && window.audioUnavailable('loading')", null);
+                    return;
+                }
+                int available = tts.setLanguage(Locale.forLanguageTag(speechLanguage));
+                if (available == TextToSpeech.LANG_MISSING_DATA || available == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    webView.evaluateJavascript("window.audioUnavailable && window.audioUnavailable('language')", null);
+                    return;
+                }
+                if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "speakup") == TextToSpeech.ERROR) {
+                    webView.evaluateJavascript("window.audioUnavailable && window.audioUnavailable('error')", null);
+                }
             });
         }
 
@@ -89,7 +107,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechLanguage);
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, speechLanguage.startsWith("es") ? "Habla en español" : "Speak in English");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, speechLanguage.startsWith("de") ? "Sprich auf Deutsch" : speechLanguage.startsWith("es") ? "Habla en español" : "Speak in English");
         try { startActivityForResult(i, SPEECH_REQ); }
         catch (ActivityNotFoundException e) { webView.evaluateJavascript("window.voiceUnavailable && window.voiceUnavailable()", null); }
     }
@@ -97,7 +115,10 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == MIC_REQ && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchSpeech();
+        if (requestCode == MIC_REQ) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) launchSpeech();
+            else webView.evaluateJavascript("window.voiceUnavailable && window.voiceUnavailable()", null);
+        }
     }
 
     @Override
@@ -106,8 +127,8 @@ public class MainActivity extends Activity {
         if (requestCode == SPEECH_REQ && resultCode == RESULT_OK && data != null) {
             ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (results != null && !results.isEmpty()) {
-                String safe = results.get(0).replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
-                webView.evaluateJavascript("window.receiveVoice('" + safe + "')", null);
+                String safe = JSONObject.quote(results.get(0));
+                webView.evaluateJavascript("window.receiveVoice && window.receiveVoice(" + safe + ")", null);
             }
         }
     }
