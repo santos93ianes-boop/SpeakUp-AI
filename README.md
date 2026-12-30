@@ -1,4 +1,4 @@
-# SpeakUp AI 3.1 — Palavras mais usadas
+# SpeakUp AI 3.1 — Palavras mais usadas (revisão GitHub)
 
 Aplicativo Android em Java + WebView. Base: SpeakUp AI 3.0.0. O mesmo identificador `com.speakup.ai` foi mantido (versionCode 6, versionName 3.1.0).
 
@@ -23,11 +23,18 @@ Aplicativo Android em Java + WebView. Base: SpeakUp AI 3.0.0. O mesmo identifica
 
 O conteúdo funciona sem backend. A voz depende do mecanismo de texto para fala do Android e dos dados instalados; reconhecimento de voz pode depender do serviço e da internet. No navegador, voz depende do suporte do navegador. O novo progresso é armazenado no dispositivo; não há sincronização entre aparelhos.
 
-## Gerar APK no GitHub
-1. Extraia este ZIP e coloque seu conteúdo na raiz do repositório. Inclua a pasta oculta `.github`.
-2. Faça push para main ou master, ou abra Actions → Build Android APK → Run workflow.
-3. Ao finalizar, baixe o artefato `SpeakUpAI-debug-apk` e extraia `app-debug.apk`.
-4. Para instalar por cima da versão anterior, será necessária assinatura compatível. Se o Android indicar conflito de assinatura, preserve os dados antes de tomar qualquer decisão de desinstalação.
+## Gerar APK no GitHub — versão revisada
+
+1. Extraia o ZIP e envie os arquivos e pastas extraídos para a **raiz** do repositório, nunca apenas o ZIP ou uma pasta externa que contenha o projeto.
+2. Na aba **Code**, confirme que `app/`, `build.gradle`, `settings.gradle`, `tests/` e `.github/workflows/build-apk.yml` aparecem na raiz. Se a pasta oculta .github não for enviada, siga `COMO_CORRIGIR_ACTIONS.txt` para criar o workflow manualmente.
+3. Após o commit, abra **Actions → Build Android APK**. O workflow é disparado por push em qualquer branch. Também pode ser iniciado manualmente pela aba Actions, desde que esteja na branch padrão.
+4. **Queued / In progress (amarelo)**: aguarde; não é um erro. O tempo em fila depende do GitHub.
+5. **Success (verde)**: abra a execução e baixe `SpeakUpAI-debug-apk` em Artifacts. Extraia `app-debug.apk`.
+6. **Failure (vermelho)**: abra o job e copie o erro da primeira etapa que falhou.
+
+O workflow instala/verifica Java 17, Gradle 8.9, Android SDK 35 e Build Tools 35.0.0, executa os três testes Node.js, compila o APK e confere se o APK existe, está íntegro e assinado. Não é necessário Android Studio no seu computador para esse processo. O aplicativo e os 620 termos por idioma foram preservados.
+
+Para instalar sobre versão anterior, é necessária assinatura compatível. Caso o Android indique conflito de assinatura, preserve os dados antes de tomar qualquer decisão de desinstalação.
 
 ## Validação
 `node tests/study-test.js` verifica dados, busca, opções, estado, intervalos e isolamento de progresso; `node tests/german-smoke-test.js` verifica o módulo de alemão anterior. `node tests/study-dom-test.js` testa os controles da interface, navegação, áudio simulado e persistência em DOM simulado. O teste opcional `node tests/study-ui-test.js` requer Playwright e um navegador Chromium instalado (defina CHROMIUM_PATH se necessário). A interface pode ser aberta em um navegador a partir de `app/src/main/assets/index.html`. A compilação Android exige SDK 35/Gradle 8.9; valide áudio e microfone em um celular com os idiomas instalados.

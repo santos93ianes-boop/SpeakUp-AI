@@ -1,0 +1,31 @@
+SPEAKUP AI 3.1 — GITHUB ACTIONS
+
+ATENÇÃO: uma execução amarela (Queued ou In progress) não é erro.
+Se o GitHub estiver enfrentando atrasos, aguarde. Não envie o ZIP repetidamente.
+
+Se a execução estiver vermelha, clique na execução, abra o job e encontre a primeira etapa com um X vermelho. Copie a mensagem de erro completa.
+
+ORGANIZAÇÃO CORRETA NO GITHUB
+Na aba Code, a raiz do repositório deve mostrar:
+  .github/
+  app/
+  tests/
+  build.gradle
+  settings.gradle
+  README.md
+
+Se a pasta .github não aparecer:
+1. Na raiz do repositório, vá em Add file > Create new file.
+2. No campo do nome, digite exatamente .github/workflows/build-apk.yml
+3. Abra WORKFLOW_PARA_COPIAR.txt (incluído neste pacote) e copie TODO o conteúdo.
+4. Cole no editor do GitHub e clique em Commit changes.
+5. Use a branch padrão do repositório.
+6. Vá em Actions > Build Android APK.
+7. Aguarde o sinal verde e baixe SpeakUpAI-debug-apk em Artifacts.
+8. Extraia o app-debug.apk e instale no Android.
+
+Se o workflow já existir, edite o arquivo .github/workflows/build-apk.yml
+em vez de criar uma segunda cópia. Não delete o repositório.
+
+O código do aplicativo permanece igual ao SpeakUp AI 3.1.
+Este pacote revisa somente a configuração de compilação e as instruções.
