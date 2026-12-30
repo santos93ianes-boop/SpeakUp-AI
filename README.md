@@ -1,47 +1,33 @@
-# SpeakUp AI 2.3.0 — Inglês, Espanhol e Alemão
+# SpeakUp AI 3.1 — Palavras mais usadas
 
-Projeto Android com WebView, Java e conteúdo local. Esta versão usa como base o
-pacote SpeakUp AI v2.2 (Viagem, Hotel, Comidas e Cortesia). As telas e o conteúdo
-de inglês e espanhol foram preservados.
+Aplicativo Android em Java + WebView. Base: SpeakUp AI 3.0.0. O mesmo identificador `com.speakup.ai` foi mantido (versionCode 6, versionName 3.1.0).
 
-## Novidades: Deutsch (alemão)
-- Seleção de três idiomas na tela inicial.
-- 114 itens de vocabulário em 11 temas, com frases de exemplo e tradução em português.
-- Aulas rápidas de gramática: artigos, sein/haben, posição do verbo, perguntas, pedidos e negação.
-- Quiz por tema ou geral, com oito perguntas e feedback.
-- Prática guiada de frases com Luna, entrada por texto ou reconhecimento de voz.
-- Voz alemã pelo mecanismo de texto para fala do Android (de-DE).
-- Progresso local independente, com XP e itens praticados.
-- Vocabulário de treinamento e manutenção industrial: compressor centrífugo, compressor de parafuso, impelidor, mancal, folgas, vibração, torque, pinhão e outros.
+## O que mudou
+- Área de estudo compartilhada por inglês (en-US), espanhol (es-ES) e alemão (de-DE), com **620 termos e expressões por idioma (1.860 entradas nos três idiomas)** em **30 temas**. A biblioteca inclui conteúdo básico e expressões profissionais; algumas palavras essenciais também aparecem nas telas anteriores.
+- Novo atalho **Palavras mais usadas**: 262 entradas adicionais em oito temas (pronomes, artigos, perguntas, conectivos, preposições, frequência, verbos, adjetivos, substantivos e frases comuns). A seleção é pedagógica, voltada ao uso cotidiano; não representa um ranking estatístico de frequência.
+- 70 exemplos contextualizados com tradução e áudio da frase; os cartões revelam o exemplo junto da tradução.
+- A prática diária prioriza itens pendentes e intercala os novos temas essenciais. Os identificadores das 358 entradas anteriores e a chave de progresso local permanecem iguais.
+- Busca no idioma selecionado ou em português; filtros mais usadas, básico, cotidiano e profissional. Indicações A1/A2/B1 são classificações internas aproximadas, não certificação oficial.
+- Áudio em velocidade normal e reduzida; botão de repetição via reconhecimento de voz. A comparação é textual, não uma avaliação fonética.
+- Cartões com tradução oculta; revisão de itens difíceis e intervalos de 1, 2, 4, 7, 14 e 30 dias após acertos/lembranças; erros ficam disponíveis para nova revisão.
+- Quiz de tradução, treino de escuta, favoritos, prática diária de até 10 itens e progresso por assunto.
+- Progresso salvo localmente por idioma, independente das estatísticas antigas. Aulas e conversações existentes preservadas e acessíveis pelo botão Aulas. As conversações anteriores são locais/guiadas, não IA generativa.
+- Temas de manutenção industrial, compressores centrífugos e de parafuso, ferramentas, segurança, medições, diagnóstico e frases de serviço técnico.
 
-O alemão inclui conteúdo introdutório e vocabulário prático; não é um curso
-completo certificado A1–C2. A conversação continua sendo guiada localmente, sem
-serviço de IA generativa. A correção compara com o exemplo da lição e não
-avalia todas as traduções alternativas possíveis.
+## Como usar
+1. Escolha o idioma na tela inicial.
+2. Toque em Começar prática diária, ou toque em Palavras mais usadas e escolha um dos oito temas.
+3. Ouça, repita, tente lembrar e revele a tradução. Marque se lembrou ou não.
+4. Use Quiz e Escuta dentro dos temas. Revisão reúne itens vencidos e favoritos; Progresso registra acertos/lembranças e dias de prática.
+5. Use Aulas para entrar na versão anterior de cada idioma.
 
-## Gerar o APK no GitHub
-1. Extraia este ZIP e envie o conteúdo da pasta para a raiz do repositório do app.
-   Inclua a pasta oculta .github; não envie apenas o arquivo ZIP.
-2. Abra a aba **Actions** no GitHub.
-3. Escolha **Build Android APK**.
-4. Clique em **Run workflow** em main ou master, ou faça um push para uma dessas branches.
-5. Quando a execução concluir com sucesso, abra-a e baixe o artefato
-   `SpeakUpAI-debug-apk`. Extraia o arquivo `app-debug.apk`.
+O conteúdo funciona sem backend. A voz depende do mecanismo de texto para fala do Android e dos dados instalados; reconhecimento de voz pode depender do serviço e da internet. No navegador, voz depende do suporte do navegador. O novo progresso é armazenado no dispositivo; não há sincronização entre aparelhos.
 
-O applicationId (com.speakup.ai) permanece o mesmo, com versionCode 4 e versionName 2.3.0.
-Para instalar por cima de uma versão anterior, a assinatura do APK deve ser
-compatível. Se a instalação falhar por assinatura diferente, não desinstale
-o app antes de preservar quaisquer dados locais importantes.
+## Gerar APK no GitHub
+1. Extraia este ZIP e coloque seu conteúdo na raiz do repositório. Inclua a pasta oculta `.github`.
+2. Faça push para main ou master, ou abra Actions → Build Android APK → Run workflow.
+3. Ao finalizar, baixe o artefato `SpeakUpAI-debug-apk` e extraia `app-debug.apk`.
+4. Para instalar por cima da versão anterior, será necessária assinatura compatível. Se o Android indicar conflito de assinatura, preserve os dados antes de tomar qualquer decisão de desinstalação.
 
-## Voz alemã
-Verifique se o Android possui um mecanismo de texto para fala com dados de voz
-Deutsch (Deutschland) e permita o microfone. O reconhecimento é feito pelo
-serviço de voz disponível no dispositivo; pode depender de conexão à internet.
-O app não envia seu próprio áudio para um backend de IA.
-
-## Testes
-Execute `node tests/german-smoke-test.js` para verificar a lógica do módulo
-alemão em ambiente Node.js com DOM e ponte Android simulados. A validação
-inclui conteúdo, temas, gramática, chamadas de voz, exercícios, respostas e
-persistência simulada de XP. O APK precisa ser compilado pelo workflow ou
-Android Studio (SDK 35) e o áudio/microfone validados em um dispositivo real.
+## Validação
+`node tests/study-test.js` verifica dados, busca, opções, estado, intervalos e isolamento de progresso; `node tests/german-smoke-test.js` verifica o módulo de alemão anterior. `node tests/study-dom-test.js` testa os controles da interface, navegação, áudio simulado e persistência em DOM simulado. O teste opcional `node tests/study-ui-test.js` requer Playwright e um navegador Chromium instalado (defina CHROMIUM_PATH se necessário). A interface pode ser aberta em um navegador a partir de `app/src/main/assets/index.html`. A compilação Android exige SDK 35/Gradle 8.9; valide áudio e microfone em um celular com os idiomas instalados.
