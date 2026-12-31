@@ -1,4 +1,4 @@
-SPEAKUP AI 3.1 — GITHUB ACTIONS
+SPEAKUP AI 3.2 — GITHUB ACTIONS
 
 ATENÇÃO: uma execução amarela (Queued ou In progress) não é erro.
 Se o GitHub estiver enfrentando atrasos, aguarde. Não envie o ZIP repetidamente.
@@ -27,5 +27,5 @@ Se a pasta .github não aparecer:
 Se o workflow já existir, edite o arquivo .github/workflows/build-apk.yml
 em vez de criar uma segunda cópia. Não delete o repositório.
 
-O código do aplicativo permanece igual ao SpeakUp AI 3.1.
-Este pacote revisa somente a configuração de compilação e as instruções.
+Este pacote preserva o vocabulário e as aulas anteriores e acrescenta o modo
+de conversação e o tradutor. A compilação baixa a dependência Google ML Kit.

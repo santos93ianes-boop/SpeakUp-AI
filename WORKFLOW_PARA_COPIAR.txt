@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in settings.gradle build.gradle app/build.gradle app/src/main/AndroidManifest.xml app/src/main/assets/index.html app/src/main/assets/study.html app/src/main/assets/vocabulary-data.js; do
+          for file in settings.gradle build.gradle app/build.gradle app/src/main/AndroidManifest.xml app/src/main/assets/index.html app/src/main/assets/study.html app/src/main/assets/vocabulary-data.js app/src/main/assets/conversation.html app/src/main/assets/translator.html app/src/main/assets/language-tools.js gradle.properties; do
             if [[ ! -f "$file" ]]; then
               echo "::error::Arquivo faltando na raiz do repositorio: $file"
               exit 1
@@ -83,6 +83,7 @@ jobs:
           node tests/study-test.js
           node tests/study-dom-test.js
           node tests/german-smoke-test.js
+          node tests/language-tools-test.js
 
       - name: Compilar APK
         shell: bash

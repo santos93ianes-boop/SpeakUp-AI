@@ -4,6 +4,9 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
@@ -14,6 +17,7 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
 
 import org.json.JSONObject;
 
@@ -25,6 +29,7 @@ public class MainActivity extends Activity {
     private static final int MIC_REQ = 502;
     private WebView webView;
     private TextToSpeech tts;
+    private TranslationBridge translationBridge;
     private volatile boolean ttsReady = false;
     private volatile String speechLanguage = "en-US";
 
@@ -39,8 +44,26 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        webView.setWebViewClient(new WebViewClient());
+        // The JavaScript bridge is intended only for the app's bundled pages.
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri uri = request.getUrl();
+                if ("file".equals(uri.getScheme()) && uri.getPath() != null
+                        && uri.getPath().startsWith("/android_asset/")) return false;
+                if ("https".equals(uri.getScheme()) || "http".equals(uri.getScheme())) {
+                    if (request.isForMainFrame()) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+                        catch (ActivityNotFoundException ignored) {}
+                    }
+                }
+                return true;
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
+        translationBridge = new TranslationBridge(this, webView);
         webView.addJavascriptInterface(new NativeBridge(), "Android");
         webView.loadUrl("file:///android_asset/index.html");
 
@@ -66,7 +89,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setLanguage(String language) {
-            speechLanguage = language != null && language.startsWith("de") ? "de-DE"
+            speechLanguage = language != null && language.startsWith("pt") ? "pt-BR"
+                    : language != null && language.startsWith("de") ? "de-DE"
                     : language != null && language.startsWith("es") ? "es-ES" : "en-US";
             runOnUiThread(() -> {
                 if (ttsReady && tts != null) tts.setLanguage(Locale.forLanguageTag(speechLanguage));
@@ -98,6 +122,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void translateText(String id, String source, String target, String text, boolean mobileData) {
+            runOnUiThread(() -> {
+                if (translationBridge != null) translationBridge.start(id, source, target, text, mobileData);
+            });
+        }
+
+        @JavascriptInterface
+        public void cancelTranslation(String id) {
+            runOnUiThread(() -> {
+                if (translationBridge != null) translationBridge.cancel(id);
+            });
+        }
+
+        @JavascriptInterface
+        public boolean copyText(String text) {
+            if (text == null || text.length() > 10000) return false;
+            try {
+                ClipboardManager manager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (manager == null) return false;
+                manager.setPrimaryClip(ClipData.newPlainText("SpeakUp AI", text));
+                return true;
+            } catch (RuntimeException e) { return false; }
+        }
+
+        @JavascriptInterface
         public void startVoice() {
             runOnUiThread(() -> {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -113,7 +162,7 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, speechLanguage);
-        i.putExtra(RecognizerIntent.EXTRA_PROMPT, speechLanguage.startsWith("de") ? "Sprich auf Deutsch" : speechLanguage.startsWith("es") ? "Habla en español" : "Speak in English");
+        i.putExtra(RecognizerIntent.EXTRA_PROMPT, speechLanguage.startsWith("pt") ? "Fale em português" : speechLanguage.startsWith("de") ? "Sprich auf Deutsch" : speechLanguage.startsWith("es") ? "Habla en español" : "Speak in English");
         try { startActivityForResult(i, SPEECH_REQ); }
         catch (ActivityNotFoundException e) { webView.evaluateJavascript("window.voiceUnavailable && window.voiceUnavailable()", null); }
     }
@@ -135,7 +184,9 @@ public class MainActivity extends Activity {
             if (results != null && !results.isEmpty()) {
                 String safe = JSONObject.quote(results.get(0));
                 webView.evaluateJavascript("window.receiveVoice && window.receiveVoice(" + safe + ")", null);
-            }
+            } else webView.evaluateJavascript("window.voiceCancelled && window.voiceCancelled()", null);
+        } else if (requestCode == SPEECH_REQ) {
+            webView.evaluateJavascript("window.voiceCancelled && window.voiceCancelled()", null);
         }
     }
 
@@ -146,6 +197,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (translationBridge != null) translationBridge.cancelAll();
         if (tts != null) { tts.stop(); tts.shutdown(); }
         super.onDestroy();
     }

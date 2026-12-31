@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091322"><title>SpeakUp AI • Conversação</title><link rel="stylesheet" href="study.css"><link rel="stylesheet" href="language-tools.css"></head><body><main class="app">
+<header class="top"><a id="backStudy" class="brand" href="study.html?lang=en">‹ Speak<span>Up</span> AI</a><select id="language" aria-label="Idioma da conversação"><option value="en">🇺🇸 Inglês</option><option value="es">🇪🇸 Espanhol</option><option value="de">🇩🇪 Alemão</option></select></header>
+<section id="chooser">
+<div class="panel intro"><div class="kicker">PRÁTICA GUIADA</div><h1>Converse com Luna</h1><p>Escolha uma situação. Responda por texto ou voz e compare com exemplos naturais no idioma.</p><div class="conversation-stats"><span><b id="dialogCount">12</b> situações</span><span><b id="completedCount">0</b> concluídas</span><span><b id="responseCount">0</b> respostas</span></div></div>
+<h2>Escolha um cenário</h2><div class="filters"><button data-level="all" class="selected" aria-pressed="true">Todos</button><button data-level="A1" aria-pressed="false">Básico</button><button data-level="A2" aria-pressed="false">Cotidiano</button><button data-level="B1" aria-pressed="false">Profissional</button></div><div id="scenarioGrid" class="categories"></div>
+</section>
+<section id="chatPage" hidden>
+<div class="chat-heading"><button id="leave" class="ghost">‹ Cenários</button><div><h2 id="scenarioTitle"></h2><small id="scenarioLevel" class="muted"></small></div><span id="chatStep"></span></div>
+<div class="meter"><i id="chatProgress"></i></div>
+<div id="chatLog" class="chatlog" role="log" aria-live="polite"></div>
+<div id="composer" class="panel composer">
+<div class="actions help-buttons"><button id="hintBtn" class="secondary">💡 Dica</button><button id="translationBtn" class="secondary">PT Tradução</button><button id="repeatBtn" class="secondary">🔊 Ouvir</button></div>
+<p id="hintText" class="hint" hidden></p><p id="promptTranslation" class="hint" hidden></p>
+<label for="response" class="sr">Sua resposta</label><textarea id="response" maxlength="500" rows="2" placeholder="Escreva ou fale sua resposta…"></textarea>
+<div class="actions"><button id="micBtn" class="secondary">🎙️ Falar</button><button id="sendBtn" class="primary">Enviar resposta</button></div><p class="muted small" id="chatStatus" role="status"></p></div>
+<div id="finishBox" class="panel" hidden><h2>Conversa concluída!</h2><p id="finishSummary"></p><p class="muted">Compare suas respostas com os exemplos. Respostas diferentes também podem estar corretas.</p><div class="actions"><button id="restart" class="secondary">Repetir</button><button id="more" class="primary">Mais situações</button></div></div>
+</section>
+<div id="toast" role="status" hidden></div></main>
+<nav class="bottom" aria-label="Navegação"><a id="navStudy" href="study.html?lang=en"><span>⌂</span>Estudo</a><a id="navChat" class="selected" href="conversation.html?lang=en"><span>💬</span>Conversar</a><a id="navTranslator" href="translator.html?lang=en"><span>⇄</span>Tradutor</a></nav>
+<script src="language-tools.js"></script><script src="dialogue-data.js"></script><script src="conversation.js"></script></body></html>
